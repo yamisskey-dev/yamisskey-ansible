@@ -28,6 +28,11 @@ services:
       # (tmpfs 100M) では溢れて "database or disk is full" で起動できないため
       # ディスク上の永続ボリューム配下へ逃がす
       SQLITE_TMPDIR: {{ openclaw_home }}/.cache
+      # 2026.11.5 のセットアップ推論チェックは os.tmpdir() に作った作業ディレクトリを
+      # sandbox コンテナへマウントする。sandbox は DooD でホストの Docker が起動するため
+      # コンテナ内 tmpfs の /tmp は "unsupported tmpfs mount" で拒否される。ホストと同一
+      # パスで bind mount している永続ボリューム配下へ逃がす（再起動では消えない）
+      TMPDIR: {{ openclaw_home }}/tmp
     env_file:
       - .env-docker-compose
     tmpfs:
