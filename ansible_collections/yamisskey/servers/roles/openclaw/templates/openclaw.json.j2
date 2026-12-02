@@ -8,6 +8,9 @@
       2026.9.4 の一度きり migration が書き戻す（allow は agents.defaults.models のキー）
     - meta.migrations.webhookListeners / utilityModelSeparation:
       2026.11.2 への更新時に doctor が書き戻す一度きり migration の完了フラグ
+    - meta.migrations.skillWorkshopPlugin / skillLibraryToolSplit と plugins.allow の
+      skill-workshop: 2026.12.1 で Skill Workshop が built-in からプラグインへ分離された。
+      doctor が allow の末尾へ足す（外すと Skill Workshop が止まる）
     - heartbeat は 2026.11.5 で廃止され、doctor --fix が通常の Automation（cron ジョブ
       "heartbeat-main"、state DB 内）へ移行した。agents.defaults.heartbeat を
       書くと config invalid で gateway が exit 78 になる。間隔・model・prompt の変更は
@@ -35,7 +38,9 @@
         "msteams": [],
         "nextcloud-talk": []
       },
-      "utilityModelSeparation": true
+      "utilityModelSeparation": true,
+      "skillWorkshopPlugin": true,
+      "skillLibraryToolSplit": true
     }
   },
   "agents": {
@@ -180,7 +185,7 @@
     }
   },
   "plugins": {
-    "allow": ["telegram", "tavily", "openai", "codex", "memory-core"{{ ', "anthropic"' if openclaw_anthropic_on }}],
+    "allow": ["telegram", "tavily", "openai", "codex", "memory-core"{{ ', "anthropic"' if openclaw_anthropic_on }}, "skill-workshop"],
     "entries": {
       "telegram": {
         "enabled": true
