@@ -5,7 +5,7 @@
 # meta.lastTouchedVersion は openclaw が自身の package.json version で書き戻す
 # auto-managed フィールド。イメージタグ(-2 等の hotfix suffix)ではなくアプリの
 # 申告バージョンに合わせないと、毎回 template が差分扱いになり再作成が走る。
-openclaw_version: '2026.11.5'
+openclaw_version: '2026.12.1'
 
 # Telegram DM: ペアリング承認を不要にするため allowlist 方式で事前許可する
 openclaw_telegram_dm_policy: allowlist
@@ -13,10 +13,12 @@ openclaw_telegram_allow_from:
   - 5224101491
 
 # モデル: ChatGPT サブスク(Codex app-server 経由)のみ。2026-10-08 に opencode-go
-# fallback を外した（OpenCode Go 解約）。上限に当たったら待つ
+# fallback を外した（OpenCode Go 解約）。2026-12-02 から上限時の fallback は Claude API
 openclaw_default_model: 'openai/gpt-5.6-terra'
 openclaw_subagents_model: 'openai/gpt-5.6-luna'
-openclaw_model_fallbacks: '[]'
+# ChatGPT サブスクの上限に当たった時だけ Claude API（Ultra の月次クレジット、従量）で続行する。
+# secrets に openclaw.anthropic_api_key が無いと modelPolicy.allow に入らず使えない
+openclaw_model_fallbacks: '["anthropic/claude-sonnet-5-5"]'
 
 # codex プラグインが起動時に自身のカタログモデルを config へ書き戻すため、
 # テンプレート側にも同じエントリを持たせないと毎回 template が差分扱いになる
@@ -27,6 +29,13 @@ openclaw_agent_models:
   openai/gpt-5.6-luna: {}
   openai/gpt-5.6-sol: {}
   openai/gpt-5.6-terra: {}
+
+# Claude API（従量課金）で選べるモデル。secrets に openclaw.anthropic_api_key がある時だけ
+# agents.defaults.models / modelPolicy.allow に足される。既定モデルは openai のまま
+openclaw_anthropic_models:
+  anthropic/claude-opus-5-5: {}
+  anthropic/claude-sonnet-5-5: {}
+  anthropic/claude-haiku-5-5: {}
 
 # bundled skill は依存 CLI・API キーが揃うものだけ有効化し、残りは無効化している。
 # 有効化の判断基準: SKILL.md の requires.bins がコンテナ内に存在し、requires.env が
