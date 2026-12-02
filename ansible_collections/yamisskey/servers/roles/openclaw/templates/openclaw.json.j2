@@ -18,8 +18,12 @@
       外部連携の認証情報（GH_TOKEN / gog keyring）は gateway の env だけでなくここでも渡す。
       gog の keyring は sandbox へ追加 bind できない（workspace 外は拒否される）ので
       workspace 配下の .gogcli に置く
+    - anthropic: secrets に anthropic_api_key がある時だけプラグインと Claude モデルを足す。
+      既定モデルは変えない（ChatGPT サブスクが定額、Claude API は従量課金のため /model で選ぶ）
     - ファイル末尾に改行を付けない
 -#}
+{% set openclaw_anthropic_on = (openclaw_anthropic_api_key | default('')) | length > 0 %}
+{% set openclaw_models_all = (openclaw_agent_models | default({'openai/gpt-5.6-terra': {}})) | combine((openclaw_anthropic_models | default({})) if openclaw_anthropic_on else {}) %}
 {
   "meta": {
     "lastTouchedVersion": "{{ openclaw_version | default('2026.6.6') }}",
@@ -80,7 +84,7 @@
         "primary": "{{ openclaw_default_model | default('openai/gpt-5.6-terra') }}",
         "fallbacks": {{ openclaw_model_fallbacks | default('[]') }}
       },
-      "models": {{ openclaw_agent_models | default({'openai/gpt-5.6-terra': {}}) | to_json }},
+      "models": {{ openclaw_models_all | to_json }},
       "contextPruning": {
         "mode": "{{ openclaw_context_pruning_mode | default('cache-ttl') }}",
         "ttl": "{{ openclaw_context_pruning_ttl | default('12h') }}"
@@ -93,7 +97,7 @@
         }
       },
       "modelPolicy": {
-        "allow": {{ (openclaw_agent_models | default({'openai/gpt-5.6-terra': {}})).keys() | list | to_json }}
+        "allow": {{ openclaw_models_all.keys() | list | to_json }}
       }
     }
   },
@@ -176,7 +180,7 @@
     }
   },
   "plugins": {
-    "allow": ["telegram", "tavily", "openai", "codex", "memory-core"],
+    "allow": ["telegram", "tavily", "openai", "codex", "memory-core"{{ ', "anthropic"' if openclaw_anthropic_on }}],
     "entries": {
       "telegram": {
         "enabled": true
@@ -195,6 +199,11 @@
       "codex": {
         "enabled": true
       },
+{% if openclaw_anthropic_on %}
+      "anthropic": {
+        "enabled": true
+      },
+{% endif %}
       "memory-core": {
         "config": {}
       }
