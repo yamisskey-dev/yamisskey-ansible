@@ -81,3 +81,14 @@ ENV GOPATH="/home/claw/go"
 ENV PATH="${GOPATH}/bin:${PATH}"
 RUN mkdir -p /home/claw/go/bin
 WORKDIR /home/claw/workspace
+
+# 末尾に置くのは、途中へ挿すと以降の build cache（Go / Node / Rust / Nix）が全て無効になるため
+# gog (Google Workspace CLI)
+USER root
+RUN ARCH=$(dpkg --print-architecture) \
+ && case "$ARCH" in amd64) SUM={{ openclaw_gog_sha256.amd64 }} ;; arm64) SUM={{ openclaw_gog_sha256.arm64 }} ;; *) exit 1 ;; esac \
+ && curl -fsSL -o /tmp/gog.tgz "https://github.com/steipete/gogcli/releases/download/v{{ openclaw_gog_version }}/gogcli_{{ openclaw_gog_version }}_linux_${ARCH}.tar.gz" \
+ && echo "${SUM}  /tmp/gog.tgz" | sha256sum -c - \
+ && tar xzf /tmp/gog.tgz -C /usr/local/bin ./gog \
+ && rm /tmp/gog.tgz
+USER claw

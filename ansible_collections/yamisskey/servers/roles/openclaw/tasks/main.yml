@@ -25,6 +25,12 @@
     openclaw_telegram_allow_from: "{{ openclaw_inventory_secrets.telegram_allow_from | default(openclaw_telegram_allow_from | default([])) }}"
     # auth.order で指すOAuthプロファイルIDはアカウントのメールアドレスなのでSOPS管理
     openclaw_openai_oauth_profile: "{{ openclaw_inventory_secrets.openai_oauth_profile | default('') }}"
+    # 外部連携（任意）。未定義なら env にも sandbox にも渡さない
+    #   github_token: 読み取り専用の fine-grained PAT
+    #   gog_keyring_password / gog_account: gog の file keyring 復号用と既定アカウント
+    openclaw_github_token: "{{ openclaw_inventory_secrets.github_token | default('') }}"
+    openclaw_gog_keyring_password: "{{ openclaw_inventory_secrets.gog_keyring_password | default('') }}"
+    openclaw_gog_account: "{{ openclaw_inventory_secrets.gog_account | default('') }}"
 
 - name: Install development tools
   include_tasks: devtools.yml

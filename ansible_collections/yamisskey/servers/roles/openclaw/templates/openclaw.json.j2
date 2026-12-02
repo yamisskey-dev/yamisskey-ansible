@@ -14,6 +14,10 @@
       openclaw cron edit か Control UI の Automations で行う（Ansible 管理外）
     - session.maintenance.coldStorage: 30日動きの無い transcript を SQLite から
       圧縮 JSONL へ退避する（履歴は消えない。開けば自動で復元される）
+    - sandbox.docker.env: Telegram 等の非 main セッションは sandbox コンテナ内で動くため、
+      外部連携の認証情報（GH_TOKEN / gog keyring）は gateway の env だけでなくここでも渡す。
+      gog の keyring は sandbox へ追加 bind できない（workspace 外は拒否される）ので
+      workspace 配下の .gogcli に置く
     - ファイル末尾に改行を付けない
 -#}
 {
@@ -41,7 +45,22 @@
             "image": "{{ openclaw_sandbox_image_name | default('openclaw-sandbox') }}:latest",
             "network": "{{ openclaw_sandbox_network | default('bridge') }}",
             "pidsLimit": {{ openclaw_sandbox_pids_limit | default(1024) }},
-            "memory": "{{ openclaw_sandbox_memory | default('4g') }}"
+            "memory": "{{ openclaw_sandbox_memory | default('4g') }}"{% if openclaw_github_token | default('') or openclaw_gog_keyring_password | default('') %},
+            "env": {
+{% if openclaw_github_token | default('') %}
+              "GH_TOKEN": "${GH_TOKEN}"{{ "," if openclaw_gog_keyring_password | default('') }}
+{% endif %}
+{% if openclaw_gog_keyring_password | default('') %}
+              "GOG_HOME": "/workspace/.gogcli",
+              "GOG_KEYRING_BACKEND": "file",
+              "GOG_KEYRING_PASSWORD": "${GOG_KEYRING_PASSWORD}",
+              "GOG_ACCOUNT": "${GOG_ACCOUNT}",
+              "GOG_READONLY": "1"
+{% endif %}
+            }
+{% else %}
+
+{% endif %}
           }
         },
         "tools": {
