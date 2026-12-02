@@ -2,9 +2,16 @@ FROM {{ openclaw_image }}
 
 # エージェントのシェル実行で使う汎用 CLI を追加する
 #   jq, ripgrep（2026.9.3 で bundled skill の session-logs は廃止された）
+#   gh, gog: bundled skill の github / gog が要求する CLI（sandbox イメージにも入れる）
 # 実行時は read_only rootfs のため、ここ（ビルド時）でしか入れられない
 USER root
 RUN apt-get update \
- && apt-get install -y --no-install-recommends jq ripgrep \
+ && apt-get install -y --no-install-recommends jq ripgrep gh tar \
  && rm -rf /var/lib/apt/lists/*
+RUN ARCH=$(dpkg --print-architecture) \
+ && case "$ARCH" in amd64) SUM={{ openclaw_gog_sha256.amd64 }} ;; arm64) SUM={{ openclaw_gog_sha256.arm64 }} ;; *) exit 1 ;; esac \
+ && curl -fsSL -o /tmp/gog.tgz "https://github.com/steipete/gogcli/releases/download/v{{ openclaw_gog_version }}/gogcli_{{ openclaw_gog_version }}_linux_${ARCH}.tar.gz" \
+ && echo "${SUM}  /tmp/gog.tgz" | sha256sum -c - \
+ && tar xzf /tmp/gog.tgz -C /usr/local/bin ./gog \
+ && rm /tmp/gog.tgz
 USER node

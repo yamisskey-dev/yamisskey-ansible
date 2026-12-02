@@ -8,12 +8,16 @@
       2026.9.4 の一度きり migration が書き戻す（allow は agents.defaults.models のキー）
     - meta.migrations.webhookListeners / utilityModelSeparation:
       2026.11.2 への更新時に doctor が書き戻す一度きり migration の完了フラグ
-    - heartbeat.isolatedSession: 既定では heartbeat が main セッションで走り、
-      55分ごとの tool 実行ログが会話 transcript に積もって agent DB が肥大する
-      （2026-11 時点で約 3.5MB/日）。毎回新しいセッションで実行させる
-      前回の続きは会話履歴ではなくファイル（TODO.md / memory/）で引き継がせる
+    - heartbeat は 2026.11.5 で廃止され、doctor --fix が通常の Automation（cron ジョブ
+      "heartbeat-main"、state DB 内）へ移行した。agents.defaults.heartbeat を
+      書くと config invalid で gateway が exit 78 になる。間隔・model・prompt の変更は
+      openclaw cron edit か Control UI の Automations で行う（Ansible 管理外）
     - session.maintenance.coldStorage: 30日動きの無い transcript を SQLite から
       圧縮 JSONL へ退避する（履歴は消えない。開けば自動で復元される）
+    - sandbox.docker.env: Telegram 等の非 main セッションは sandbox コンテナ内で動くため、
+      外部連携の認証情報（GH_TOKEN / gog keyring）は gateway の env だけでなくここでも渡す。
+      gog の keyring は sandbox へ追加 bind できない（workspace 外は拒否される）ので
+      workspace 配下の .gogcli に置く
     - ファイル末尾に改行を付けない
 -#}
 {
@@ -41,7 +45,22 @@
             "image": "{{ openclaw_sandbox_image_name | default('openclaw-sandbox') }}:latest",
             "network": "{{ openclaw_sandbox_network | default('bridge') }}",
             "pidsLimit": {{ openclaw_sandbox_pids_limit | default(1024) }},
-            "memory": "{{ openclaw_sandbox_memory | default('4g') }}"
+            "memory": "{{ openclaw_sandbox_memory | default('4g') }}"{% if openclaw_github_token | default('') or openclaw_gog_keyring_password | default('') %},
+            "env": {
+{% if openclaw_github_token | default('') %}
+              "GH_TOKEN": "${GH_TOKEN}"{{ "," if openclaw_gog_keyring_password | default('') }}
+{% endif %}
+{% if openclaw_gog_keyring_password | default('') %}
+              "GOG_HOME": "/workspace/.gogcli",
+              "GOG_KEYRING_BACKEND": "file",
+              "GOG_KEYRING_PASSWORD": "${GOG_KEYRING_PASSWORD}",
+              "GOG_ACCOUNT": "${GOG_ACCOUNT}",
+              "GOG_READONLY": "1"
+{% endif %}
+            }
+{% else %}
+
+{% endif %}
           }
         },
         "tools": {
@@ -71,19 +90,6 @@
         "memoryFlush": {
           "enabled": true,
           "softThresholdTokens": {{ openclaw_compaction_flush_threshold | default(60000) }}
-        }
-      },
-      "heartbeat": {
-        "every": "{{ openclaw_heartbeat_every | default('55m') }}",
-        "model": "{{ openclaw_heartbeat_model | default('openai/gpt-5.6-luna') }}",
-        "target": "{{ openclaw_heartbeat_target | default('telegram') }}",
-        "directPolicy": "allow",
-        "prompt": "{{ openclaw_heartbeat_prompt | default('Read HEARTBEAT.md if it exists. Then: (1) Review .learnings/ for recurring patterns (recurrence >= 3) and promote to project memory. (2) Check for unresolved errors and attempt safe fixes. (3) Earlier heartbeat runs are not in this session history: continue unfinished work from TODO.md and memory/ notes, and record progress there before finishing. (4) If nothing needs attention, reply HEARTBEAT_OK. If HEARTBEAT.md does not exist, create it with your own improvement checklist, then reply HEARTBEAT_OK.') }}",
-        "isolatedSession": true,
-        "activeHours": {
-          "start": "{{ openclaw_heartbeat_active_start | default('07:00') }}",
-          "end": "{{ openclaw_heartbeat_active_end | default('01:00') }}",
-          "timezone": "{{ openclaw_heartbeat_timezone | default('Asia/Tokyo') }}"
         }
       },
       "modelPolicy": {

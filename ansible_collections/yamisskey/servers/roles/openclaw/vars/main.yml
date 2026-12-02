@@ -4,10 +4,15 @@ openclaw_dir: '/opt/openclaw'
 # Must match container-internal path for DooD sandbox path resolution
 openclaw_home: '/home/node/.openclaw'
 # latest タグは過去に stable へ追随していなかった実績があるため常に明示ピンする
-openclaw_image: 'ghcr.io/openclaw/openclaw:2026.11.2'
+openclaw_image: 'ghcr.io/openclaw/openclaw:2026.11.5'
 openclaw_gateway_port: "{{ host_services[inventory_hostname].openclaw_gateway | default(18789) }}"
 openclaw_bridge_port: "{{ host_services[inventory_hostname].openclaw_bridge | default(18790) }}"
 openclaw_gateway_bind: 'loopback'
 openclaw_skills:
   # slug が複数 publisher で重複したため本家 pskoett 版を明示
   - '@pskoett/self-improving-agent'
+# gog (Google Workspace CLI)。gateway / sandbox 両イメージに同じ版を入れる
+openclaw_gog_version: '0.48.1'
+openclaw_gog_sha256:
+  amd64: 'dcd956e09d1222a07c1304d836f8acd55266b2fa241ef466580ced6a02453d72'
+  arm64: 'c091fa2014dc3d5608acef4d09fb3bb4a3eb71e4cff898b5eaddd9703599e45c'
