@@ -13,10 +13,12 @@ openclaw_telegram_allow_from:
   - 5224101491
 
 # モデル: ChatGPT サブスク(Codex app-server 経由)のみ。2026-10-08 に opencode-go
-# fallback を外した（OpenCode Go 解約）。上限に当たったら待つ
+# fallback を外した（OpenCode Go 解約）。2026-12-02 から上限時の fallback は Claude API
 openclaw_default_model: 'openai/gpt-5.6-terra'
 openclaw_subagents_model: 'openai/gpt-5.6-luna'
-openclaw_model_fallbacks: '[]'
+# ChatGPT サブスクの上限に当たった時だけ Claude API（Ultra の月次クレジット、従量）で続行する。
+# secrets に openclaw.anthropic_api_key が無いと modelPolicy.allow に入らず使えない
+openclaw_model_fallbacks: '["anthropic/claude-sonnet-5-5"]'
 
 # codex プラグインが起動時に自身のカタログモデルを config へ書き戻すため、
 # テンプレート側にも同じエントリを持たせないと毎回 template が差分扱いになる
