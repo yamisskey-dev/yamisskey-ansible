@@ -12,7 +12,7 @@ neo_quesdon_port: "{{ host_services.balthasar.neo_quesdon }}"
 
 # Misskey configuration (production)
 misskey_host: "{{ domain }}"
-misskey_tag: "2026.9.0-yami-1.9.41"
+misskey_tag: "2026.11.1-yami-1.9.41"
 
 # Nginx services to deploy (user-facing app services only)
 # Note: ctfd moved to Proxmox VM
