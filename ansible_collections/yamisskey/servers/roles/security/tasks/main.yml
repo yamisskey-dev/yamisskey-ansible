@@ -64,6 +64,12 @@
       loop: "{{ security_ufw_ports }}"
       become: true
 
+    # 旧 MinIO 用に全ホストで開けていた 9000/tcp を既存ルールからも外す
+    - name: Remove obsolete UFW rule for 9000/tcp
+      ansible.builtin.command: ufw delete allow 9000/tcp
+      changed_when: false
+      become: true
+
     - name: Allow QUIC and HTTP2 traffic to Cloudflare Tunnel for IPv4 addresses
       ansible.builtin.command: ufw allow proto udp to {{ item }} port {{ security_cloudflared_quic_port }}
       changed_when: false
@@ -175,6 +181,41 @@
     - 'X11Forwarding no'
     - 'AllowAgentForwarding yes'
   notify: Restart SSH service
+
+- name: Harden SSH authentication
+  when:
+    - lookup('env', 'MOLECULE_SCENARIO_NAME') == ''
+    - ansible_virtualization_type is undefined or ansible_virtualization_type not in ['docker', 'container']
+  become: true
+  block:
+    - name: Check authorized_keys of the connecting user
+      ansible.builtin.stat:
+        path: "~{{ ansible_user | default(ansible_user_id) }}/.ssh/authorized_keys"
+      register: security_ssh_authorized_keys
+
+    # sshd は最初に現れた値を採用するため、sshd_config 冒頭の Include で読まれる
+    # drop-in に置く。鍵が無い・パスワード接続中のホストではロックアウト防止のため
+    # パスワード認証を残す
+    - name: Deploy SSH hardening drop-in
+      ansible.builtin.copy:
+        dest: /etc/ssh/sshd_config.d/00-hardening.conf
+        owner: root
+        group: root
+        mode: '0644'
+        content: |
+          # Ansible managed
+          PermitRootLogin no
+          {% if security_ssh_authorized_keys.stat.exists and security_ssh_authorized_keys.stat.size > 0 and ansible_password is not defined and ansible_ssh_pass is not defined %}
+          PasswordAuthentication no
+          KbdInteractiveAuthentication no
+          {% endif %}
+        validate: 'sshd -t -f %s'
+      notify: Restart SSH service
+
+    # 失敗すればここで play が止まり、handler の再起動は走らない
+    - name: Validate sshd configuration
+      ansible.builtin.command: sshd -t
+      changed_when: false
 
 - name: Ensure ClamAV configuration
   block:
@@ -428,7 +469,9 @@
           {
             "dns": ["127.0.0.1", "1.1.1.1"],
             "dns-opts": ["use-vc"],
-            "dns-search": []
+            "dns-search": [],
+            "log-driver": "json-file",
+            "log-opts": { "max-size": "10m", "max-file": "3" }
           }
         mode: '0644'
       notify: Restart Docker

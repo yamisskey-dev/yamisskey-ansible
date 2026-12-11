@@ -4,10 +4,6 @@
 
 module(load="imuxsock")  # provides support for local system logging
 module(load="imklog")    # provides kernel logging support
-module(load="imudp")     # provides UDP syslog reception
-input(type="imudp" port="514")
-module(load="imtcp")     # provides TCP syslog reception
-input(type="imtcp" port="514")
 
 # Default rules
 *.info;mail.none;authpriv.none;cron.none                /var/log/messages
