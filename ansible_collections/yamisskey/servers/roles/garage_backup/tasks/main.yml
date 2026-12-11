@@ -40,9 +40,19 @@
     - Reload systemd
     - Enable garage-backup timer
 
+# TrueNAS は LAN 内にあり、コントローラからは届かないので管理対象ホスト側で取得する
+- name: Scan TrueNAS host key
+  command: ssh-keyscan -t ed25519 {{ garage_backup_truenas_host }}
+  register: garage_backup_truenas_keyscan
+  changed_when: false
+  failed_when: false
+  when: ansible_env.MOLECULE_SCENARIO_NAME is not defined
+
 - name: Ensure TrueNAS host key is known
   known_hosts:
     name: "{{ garage_backup_truenas_host }}"
-    key: "{{ lookup('pipe', 'ssh-keyscan -t ed25519 ' + garage_backup_truenas_host + ' 2>/dev/null') }}"
+    key: "{{ garage_backup_truenas_keyscan.stdout }}"
     state: present
-  when: ansible_env.MOLECULE_SCENARIO_NAME is not defined
+  when:
+    - ansible_env.MOLECULE_SCENARIO_NAME is not defined
+    - garage_backup_truenas_keyscan.stdout | default('') | length > 0

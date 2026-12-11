@@ -41,10 +41,22 @@
     - Reload systemd
     - Enable db-backup timer
 
+# TrueNAS は LAN 内にあり、コントローラからは届かないので管理対象ホスト側で取得する
+- name: Scan TrueNAS host key
+  ansible.builtin.command: ssh-keyscan -t ed25519 {{ db_backup_truenas_host }}
+  register: db_backup_truenas_keyscan
+  changed_when: false
+  failed_when: false
+  # コンテナ内の ansible_env ではなくコントローラ側の env で molecule 実行を判定する
+  when: lookup('env', 'MOLECULE_SCENARIO_NAME') == ''
+
+# バックアップは ansible_user で動くので、root ではなくそのユーザーの known_hosts に入れる
 - name: Ensure TrueNAS host key is known
   ansible.builtin.known_hosts:
     name: "{{ db_backup_truenas_host }}"
-    key: "{{ lookup('pipe', 'ssh-keyscan -t ed25519 ' + db_backup_truenas_host + ' 2>/dev/null') }}"
+    key: "{{ db_backup_truenas_keyscan.stdout }}"
     state: present
-  # コンテナ内の ansible_env ではなくコントローラ側の env で molecule 実行を判定する
-  when: lookup('env', 'MOLECULE_SCENARIO_NAME') == ''
+  become: false
+  when:
+    - lookup('env', 'MOLECULE_SCENARIO_NAME') == ''
+    - db_backup_truenas_keyscan.stdout | default('') | length > 0
