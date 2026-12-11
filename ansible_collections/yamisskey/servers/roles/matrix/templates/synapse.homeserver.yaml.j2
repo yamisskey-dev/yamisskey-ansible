@@ -67,6 +67,11 @@ max_event_delay_duration: 24h
 rc_message:
   per_second: 0.5
   burst_count: 30
+# 無検証の公開登録を維持する代わりに、同一接続元からの連続登録を絞る
+# （既定は 0.17/s・burst 3。約 3 分に 1 件、連続 3 件まで）
+rc_registration:
+  per_second: 0.005
+  burst_count: 3
 rc_delayed_event_mgmt:
   per_second: 1
   burst_count: 20
