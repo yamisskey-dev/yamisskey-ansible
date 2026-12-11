@@ -58,7 +58,8 @@
     source: pull
     force_source: true
 
+# restarted は既存コンテナを再起動するだけで compose の変更（ports 等）を反映しない
 - name: Start CryptPad containers
   community.docker.docker_compose_v2:
     project_src: "{{ cryptpad_dir }}"
-    state: restarted
+    state: present
