@@ -15,11 +15,20 @@ proxy_cache_path /tmp/nginx_static_cache levels=1:2 keys_zone=static_cache:32m m
 proxy_cache_path /tmp/nginx_api_cache levels=1:2 keys_zone=api_cache:8m max_size=500m inactive=30m use_temp_path=off;
 proxy_cache_path /tmp/nginx_media_cache levels=1:2 keys_zone=media_cache:64m max_size=4g inactive=14d use_temp_path=off;
 
+# Rate limit key: Cloudflare Tunnel 経由では接続元が常に 127.0.0.1 になり、全利用者が
+# 1 つの枠を共有してしまう（1 人で全員分を使い切れる）。Cloudflare が付ける
+# CF-Connecting-IP を枠のキーにだけ使う。ログや backend へ渡すヘッダは変えない。
+# ヘッダが無いローカルからのアクセスは従来どおり接続元アドレスで数える。
+map $http_cf_connecting_ip $rate_limit_key {
+    default $http_cf_connecting_ip;
+    ""      $binary_remote_addr;
+}
+
 # Rate limiting zones (defined globally)
-limit_req_zone $binary_remote_addr zone=api_limit:10m rate=100r/s;
-limit_req_zone $binary_remote_addr zone=general_limit:10m rate=500r/s;
-limit_req_zone $binary_remote_addr zone=media_limit:10m rate=200r/s;
-limit_req_zone $binary_remote_addr zone=misskey_limit:10m rate=1000r/s;
+limit_req_zone $rate_limit_key zone=api_limit:10m rate=100r/s;
+limit_req_zone $rate_limit_key zone=general_limit:10m rate=500r/s;
+limit_req_zone $rate_limit_key zone=media_limit:10m rate=200r/s;
+limit_req_zone $rate_limit_key zone=misskey_limit:10m rate=1000r/s;
 
 # Health check server for ModSecurity-Nginx
 server {
