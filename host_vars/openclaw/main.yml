@@ -11,6 +11,9 @@ openclaw_version: '2026.12.1'
 openclaw_telegram_dm_policy: allowlist
 openclaw_telegram_allow_from:
   - 5224101491
+# グループも allowlist（groupAllowFrom = allow_from）。open だと bot をグループに
+# 追加できる第三者がエージェントを駆動できる
+openclaw_telegram_group_policy: allowlist
 
 # モデル: ChatGPT サブスク(Codex app-server 経由)のみ。2026-10-08 に opencode-go
 # fallback を外した（OpenCode Go 解約）。2026-12-02 から上限時の fallback は Claude API
