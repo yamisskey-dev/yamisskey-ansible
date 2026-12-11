@@ -1,0 +1,7 @@
+version: 2
+updates:
+  # SHA ピン留めした Actions の更新を追従
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

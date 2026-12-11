@@ -45,6 +45,15 @@ repos:
         stages: [pre-commit]
         always_run: true
 
+  - repo: local
+    hooks:
+      - id: sops-encrypted-check
+        name: Verify SOPS files are encrypted
+        entry: scripts/check-sops-encrypted.sh
+        language: script
+        pass_filenames: false
+        always_run: true
+
   # General code quality
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v4.5.0
