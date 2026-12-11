@@ -193,6 +193,16 @@
         path: "~{{ ansible_user | default(ansible_user_id) }}/.ssh/authorized_keys"
       register: security_ssh_authorized_keys
 
+    # socket 起動 (ssh.socket) のホストでは sshd が動くまで /run/sshd が無く、
+    # sshd -t が "Missing privilege separation directory" で失敗する
+    - name: Ensure sshd privilege separation directory exists
+      ansible.builtin.file:
+        path: /run/sshd
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+
     # sshd は最初に現れた値を採用するため、sshd_config 冒頭の Include で読まれる
     # drop-in に置く。鍵が無い・パスワード接続中のホストではロックアウト防止のため
     # パスワード認証を残す
