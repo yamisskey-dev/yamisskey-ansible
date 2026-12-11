@@ -50,7 +50,7 @@
   template:
     src: docker_example.env.j2
     dest: '{{ misskey_dir }}/.config/docker.env'
-    mode: '0644'
+    mode: '0600'
   when: not required_files.results[2].stat.exists
 
 - name: Recheck if required files exist

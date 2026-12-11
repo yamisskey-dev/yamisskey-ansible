@@ -8,11 +8,13 @@
     cryptpad_secret_key: "{{ cryptpad_secrets.secret_key | default('CHANGE_ME_CRYPTPAD_SECRET') }}"
 
 - name: Warn about placeholder CryptPad secret
-  debug:
+  fail:
     msg: >-
       CryptPad secret_key is using a placeholder value. Update
       deploy/servers/host_vars/{{ inventory_hostname }}/secrets.yml → cryptpad.secret_key.
-  when: cryptpad_secret_key == 'CHANGE_ME_CRYPTPAD_SECRET'
+  when:
+    - cryptpad_secret_key == 'CHANGE_ME_CRYPTPAD_SECRET'
+    - lookup('env', 'MOLECULE_SCENARIO_NAME') == ''
 
 - name: Create directory structure
   file:
