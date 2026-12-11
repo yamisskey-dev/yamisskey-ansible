@@ -12,7 +12,7 @@
       ansible.builtin.assert:
         that:
           - backup_script.stat.exists
-          - backup_script.stat.mode == '0755'
+          - backup_script.stat.mode == '0700'
 
     - name: Check systemd service exists
       ansible.builtin.stat:

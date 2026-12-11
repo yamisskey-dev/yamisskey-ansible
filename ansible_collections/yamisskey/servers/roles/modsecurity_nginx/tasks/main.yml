@@ -15,7 +15,7 @@
 - name: Set proper permissions for log directory
   file:
     path: "/var/log/nginx"
-    mode: '0777'
+    mode: '0755'
     owner: root
     group: root
     state: directory

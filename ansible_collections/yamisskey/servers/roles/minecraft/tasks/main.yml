@@ -16,6 +16,8 @@
   loop:
     - { key: admin_uuid, value: "{{ admin_uuid }}" }
     - { key: rcon_password, value: "{{ rcon_password }}" }
+  loop_control:
+    label: "{{ item.key }}"
   when: (item.key == 'rcon_password' and item.value == 'CHANGE_ME_MINECRAFT_RCON')
         or (item.key == 'admin_uuid' and item.value == '00000000-0000-0000-0000-000000000000')
 
@@ -203,7 +205,7 @@
   template:
     src: playit.service.j2
     dest: /etc/systemd/system/playit.service
-    mode: '0644'
+    mode: '0600'
   become: true
   when: playit_enabled | default(false)
 

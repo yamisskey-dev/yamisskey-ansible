@@ -33,7 +33,10 @@ server {
     # Proxy settings
     proxy_set_header Host $host;
     proxy_set_header X-Real-IP $remote_addr;
-    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    # Synapse は X-Forwarded-For の先頭を接続元として扱う。クライアントが送った値を
+    # 残すと先頭を詐称でき、IP 単位のレート制限を回避される。Cloudflare が付ける
+    # 値だけを渡す（ヘッダが無いローカルアクセスでは送らず、接続元がそのまま使われる）
+    proxy_set_header X-Forwarded-For $http_cf_connecting_ip;
     proxy_set_header X-Forwarded-Proto https;
 
     # WebSocket support

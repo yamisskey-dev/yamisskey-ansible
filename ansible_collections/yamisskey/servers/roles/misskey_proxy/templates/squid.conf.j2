@@ -24,6 +24,8 @@ http_access deny CONNECT !SSL_ports
 
 # ローカルネットワークへのアクセスを禁止
 acl localdst dst 0.0.0.1-0.255.255.255
+acl localdst dst 127.0.0.0/8
+acl localdst dst ::1
 acl localdst dst 10.0.0.0/8
 acl localdst dst 100.64.0.0/10
 acl localdst dst 169.254.0.0/16

@@ -12,11 +12,13 @@
     }
 
 - name: Surface placeholder Matrix RTC secrets
-  debug:
+  fail:
     msg: >-
       Matrix RTC secret '{{ item.key }}' is using a placeholder value. Update
       host_vars/{{ inventory_hostname }}/secrets.sops.yml → matrix_rtc.{{ item.key }}.
   loop: "{{ matrix_rtc | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
   when: item.value is string and item.value is search('^CHANGE_ME_')
 
 - name: Create matrix-rtc directory

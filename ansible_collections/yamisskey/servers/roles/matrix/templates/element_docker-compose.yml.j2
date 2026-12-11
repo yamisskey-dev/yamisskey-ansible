@@ -1,9 +1,11 @@
 services:
   element:
     image: vectorim/element-web:{{ element_tag }}
+    security_opt:
+      - no-new-privileges:true
     container_name: element
     restart: always
     volumes:
       - ./element-config/config.{{ element_server_name }}.json:/app/config.{{ element_server_name }}.json
     ports:
-      - "8081:80"
+      - "127.0.0.1:8081:80"

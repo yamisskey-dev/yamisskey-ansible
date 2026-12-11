@@ -1,6 +1,8 @@
 services:
   synapse:
     image: matrixdotorg/synapse:{{ synapse_tag }}
+    security_opt:
+      - no-new-privileges:true
     container_name: synapse
     restart: unless-stopped
     volumes:
@@ -12,11 +14,12 @@ services:
       - SYNAPSE_SERVER_NAME={{ synapse_server_name }}
       - SYNAPSE_REPORT_STATS=yes
     ports:
-      - '8008:8008/tcp'
-      - '8448:8448/tcp'
+      - '127.0.0.1:8008:8008/tcp'
 
   db:
     image: postgres:16
+    security_opt:
+      - no-new-privileges:true
     container_name: synapse-db
     restart: unless-stopped
     environment:

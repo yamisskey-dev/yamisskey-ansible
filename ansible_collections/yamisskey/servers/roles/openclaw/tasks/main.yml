@@ -16,6 +16,7 @@
     success_msg: "Validated OpenClaw secrets from host_vars."
 
 - name: Apply OpenClaw secrets to role variables
+  no_log: true
   set_fact:
     openclaw_gateway_token: "{{ openclaw_inventory_secrets.gateway_token }}"
     openclaw_openai_api_key: "{{ openclaw_inventory_secrets.openai_api_key }}"
@@ -74,6 +75,7 @@
     mode: '0600'
     owner: "{{ ansible_user }}"
     group: "{{ ansible_user }}"
+  diff: false
   register: openclaw_env_result
 
 - name: Deploy Dockerfile

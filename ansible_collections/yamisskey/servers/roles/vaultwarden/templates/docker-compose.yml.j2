@@ -2,6 +2,8 @@
 services:
   vaultwarden:
     image: {{ vaultwarden_image }}
+    security_opt:
+      - no-new-privileges:true
     container_name: vaultwarden
     restart: unless-stopped
     environment:

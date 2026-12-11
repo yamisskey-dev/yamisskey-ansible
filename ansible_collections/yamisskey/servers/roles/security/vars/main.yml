@@ -2,7 +2,6 @@ security_ufw_ports:
   - 2222
   - 80
   - 443
-  - 9000
 
 # Ports required for Cloudflare Tunnel (QUIC and optional HTTPS)
 security_cloudflared_quic_port: 7844

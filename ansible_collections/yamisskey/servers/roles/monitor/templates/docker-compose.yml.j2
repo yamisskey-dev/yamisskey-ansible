@@ -13,9 +13,11 @@ volumes:
 services:
   prometheus:
     image: prom/prometheus:{{ monitor_prometheus_version | default('latest') }}
+    security_opt:
+      - no-new-privileges:true
     container_name: prometheus
     ports:
-      - "{{ monitor_services.prometheus }}:9090"
+      - "127.0.0.1:{{ monitor_services.prometheus }}:9090"
     volumes:
       - prometheus_data:/prometheus
       - {{ monitor_compose_dir }}/config/prometheus:/etc/prometheus
@@ -38,9 +40,11 @@ services:
 
   grafana:
     image: grafana/grafana:{{ monitor_grafana_version | default('latest') }}
+    security_opt:
+      - no-new-privileges:true
     container_name: grafana
     ports:
-      - "{{ monitor_services.grafana }}:3000"
+      - "127.0.0.1:{{ monitor_services.grafana }}:3000"
     volumes:
       - grafana_data:/var/lib/grafana
       - {{ monitor_compose_dir }}/config/grafana/provisioning:/etc/grafana/provisioning
@@ -61,9 +65,11 @@ services:
 
   alertmanager:
     image: prom/alertmanager:{{ monitor_alertmanager_version | default('latest') }}
+    security_opt:
+      - no-new-privileges:true
     container_name: alertmanager
     ports:
-      - "{{ monitor_services.alertmanager | default('9093') }}:9093"
+      - "127.0.0.1:{{ monitor_services.alertmanager | default('9093') }}:9093"
     volumes:
       - alertmanager_data:/alertmanager
       - {{ monitor_compose_dir }}/config/alertmanager:/etc/alertmanager
@@ -81,9 +87,11 @@ services:
 {% if domain != 'test.local' and domain != 'localhost.localdomain' %}
   blackbox:
     image: prom/blackbox-exporter:{{ monitor_blackbox_version | default('latest') }}
+    security_opt:
+      - no-new-privileges:true
     container_name: blackbox
     ports:
-      - "{{ monitor_services.blackbox | default('9115') }}:9115"
+      - "127.0.0.1:{{ monitor_services.blackbox | default('9115') }}:9115"
     volumes:
       - {{ monitor_compose_dir }}/config/blackbox:/etc/blackbox_exporter
     command:

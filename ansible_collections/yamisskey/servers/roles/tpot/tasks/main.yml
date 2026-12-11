@@ -79,7 +79,7 @@
     msg: |
       T-Pot is ready to install. Run manually:
 
-      ssh -t {{ ansible_user }}@{{ ansible_host }} "cd {{ tpot_dir }} && ./install.sh -s -t {{ tpot_type_flag }} -u '{{ tpot_web_user }}' -p '{{ tpot_web_password }}'"
+      ssh -t {{ ansible_user }}@{{ ansible_host }} "cd {{ tpot_dir }} && ./install.sh -s -t {{ tpot_type_flag }} -u '{{ tpot_web_user }}' -p '<secrets.sops.yml の tpot web password>'"
 
       After installation, reboot and access:
       - Web UI: https://{{ ansible_host }}:64297 (user: {{ tpot_web_user }})

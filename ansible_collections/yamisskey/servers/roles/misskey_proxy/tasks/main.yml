@@ -214,7 +214,7 @@
     name: media-proxy-rs-server
     image: 'ghcr.io/yamisskey/media-proxy-rs:main'
     ports:
-      - '{{ host_services[inventory_hostname].media_proxy_rs | default(default_proxy_ports.media_proxy_rs) }}:{{ host_services[inventory_hostname].media_proxy_rs | default(default_proxy_ports.media_proxy_rs) }}'
+      - '127.0.0.1:{{ host_services[inventory_hostname].media_proxy_rs | default(default_proxy_ports.media_proxy_rs) }}:{{ host_services[inventory_hostname].media_proxy_rs | default(default_proxy_ports.media_proxy_rs) }}'
     state: started
     restart_policy: always
     detach: true

@@ -2,8 +2,8 @@
 # Dual backend: S3 API (3900) for authenticated ops, Web (3902) for public reads
 
 # Rate limiting
-limit_req_zone $binary_remote_addr zone=garage_general:20m rate=500r/m;
-limit_req_zone $binary_remote_addr zone=garage_burst:10m rate=1000r/m;
+limit_req_zone $rate_limit_key zone=garage_general:20m rate=500r/m;
+limit_req_zone $rate_limit_key zone=garage_burst:10m rate=1000r/m;
 
 # S3 API backend (authenticated requests from Misskey)
 upstream garage_api_backend {

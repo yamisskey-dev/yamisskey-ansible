@@ -29,6 +29,7 @@
     src: env.j2
     dest: "{{ misskey_backup_dir }}/.env"
     mode: '0600'
+  diff: false
   notify: Restart backup container
   when:
     - misskey_backup_r2_access_key_id is defined

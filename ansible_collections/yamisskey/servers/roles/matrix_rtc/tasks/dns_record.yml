@@ -1,6 +1,7 @@
 ---
 # Create or update a single Cloudflare DNS record (dns_record: {name, type, content, proxied})
 - name: Look up existing DNS record for {{ dns_record.name }}
+  no_log: true
   uri:
     url: "https://api.cloudflare.com/client/v4/zones/{{ cloudflare_zone_id }}/dns_records?name={{ dns_record.name }}"
     method: GET
@@ -10,6 +11,7 @@
   register: matrix_rtc_dns_lookup
 
 - name: Create DNS record for {{ dns_record.name }}
+  no_log: true
   uri:
     url: "https://api.cloudflare.com/client/v4/zones/{{ cloudflare_zone_id }}/dns_records"
     method: POST
@@ -26,6 +28,7 @@
   when: matrix_rtc_dns_lookup.json.result | length == 0
 
 - name: Update DNS record for {{ dns_record.name }}
+  no_log: true
   uri:
     url: "https://api.cloudflare.com/client/v4/zones/{{ cloudflare_zone_id }}/dns_records/{{ matrix_rtc_dns_lookup.json.result[0].id }}"
     method: PUT

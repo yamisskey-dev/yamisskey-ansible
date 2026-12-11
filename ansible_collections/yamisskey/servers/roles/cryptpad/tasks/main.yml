@@ -8,11 +8,13 @@
     cryptpad_secret_key: "{{ cryptpad_secrets.secret_key | default('CHANGE_ME_CRYPTPAD_SECRET') }}"
 
 - name: Warn about placeholder CryptPad secret
-  debug:
+  fail:
     msg: >-
       CryptPad secret_key is using a placeholder value. Update
       deploy/servers/host_vars/{{ inventory_hostname }}/secrets.yml → cryptpad.secret_key.
-  when: cryptpad_secret_key == 'CHANGE_ME_CRYPTPAD_SECRET'
+  when:
+    - cryptpad_secret_key == 'CHANGE_ME_CRYPTPAD_SECRET'
+    - lookup('env', 'MOLECULE_SCENARIO_NAME') == ''
 
 - name: Create directory structure
   file:
@@ -35,7 +37,7 @@
   template:
     src: cryptpad_config.j2
     dest: "{{ cryptpad_dir }}/config/config.js"
-    mode: '0644'
+    mode: '0600'
     owner: "4001"
     group: "4001"
   notify: restart cryptpad
@@ -56,7 +58,8 @@
     source: pull
     force_source: true
 
+# restarted は既存コンテナを再起動するだけで compose の変更（ports 等）を反映しない
 - name: Start CryptPad containers
   community.docker.docker_compose_v2:
     project_src: "{{ cryptpad_dir }}"
-    state: restarted
+    state: present

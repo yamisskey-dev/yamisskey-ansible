@@ -1,22 +1,14 @@
+# gitleaks の既定ルールを継承する（[extend] が無いとルール 0 件で何も検出されない）
+[extend]
+useDefault = true
+
 [allowlist]
-description = "Allow encrypted secrets and known patterns"
+description = "Allow encrypted secrets and known public values"
 regexes = [
   # SOPS encrypted values (we do not decrypt in CI)
   'ENC\[AES256_GCM,.+\]',
-  # Ansible variable references
-  '\{\{\s*.*_password\s*\}\}',
-  '\{\{\s*.*_key\s*\}\}',
-  '\{\{\s*.*_token\s*\}\}',
-  '\{\{\s*.*_api_key\s*\}\}',
-  # Placeholder values in configuration files
-  'POSTGRES_PASSWORD:\s*"\{\{\s*postgres_password\s*\}\}"',
-  'PICTRS__SERVER__API_KEY:\s*"\{\{\s*postgres_password\s*\}\}"'
-]
-
-paths = [
-  # Allow SOPS managed variable files
-  'deploy/.*/group_vars/.*/secrets.yml',
-  'deploy/.*/host_vars/.*/secrets.yml',
-  # Allow template files
-  '.*\.j2$'
+  # Element Web upstream default MapTiler key (public)
+  'fU3vlMsMn4Jb6dnEIFsx',
+  # dnscrypt-proxy public-resolvers minisign public key
+  'RWQf6LRCGA9i53mlYecO4IzT51TGPpvWucNSCh1CBM0QTaLn73Y7GFO3',
 ]

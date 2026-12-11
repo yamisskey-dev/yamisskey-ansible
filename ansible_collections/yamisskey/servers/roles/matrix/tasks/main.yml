@@ -18,12 +18,16 @@
     }
 
 - name: Surface placeholder Synapse secrets
-  debug:
+  fail:
     msg: >-
       Synapse secret '{{ item.key }}' is using a placeholder value. Update
       deploy/servers/host_vars/{{ inventory_hostname }}/secrets.yml → synapse.{{ item.key }}.
   loop: "{{ synapse | dict2items }}"
-  when: item.value is string and item.value is search('^CHANGE_ME_')
+  loop_control:
+    label: "{{ item.key }}"
+  when:
+    - item.value is string and item.value is search('^CHANGE_ME_')
+    - lookup('env', 'MOLECULE_SCENARIO_NAME') == ''
 
 - name: Expose Synapse secrets as legacy variables
   set_fact:
@@ -54,6 +58,7 @@
   template:
     src: synapse_docker-compose.yml.j2
     dest: /var/www/synapse/docker-compose.yml
+    mode: '0600'
 
 - name: Copy docker-compose.yml for element
   template:
