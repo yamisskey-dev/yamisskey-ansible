@@ -97,7 +97,7 @@
           file:
             path: "{{ postgres_backup_path }}"
             state: directory
-            mode: '0755'
+            mode: '0700'
 
         - name: Backup current database (safety measure)
           block:

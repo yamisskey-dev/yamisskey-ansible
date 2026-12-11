@@ -63,7 +63,7 @@ services:
     ports:
       - "25565:25565"    # Java Edition
       - "19132:19132/udp" # Bedrock Edition (Geyser)
-      - "25575:25575"    # RCON
+      - "127.0.0.1:25575:25575"    # RCON
 
     volumes:
       - minecraft-data:/data

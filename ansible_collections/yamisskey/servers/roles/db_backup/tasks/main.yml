@@ -1,15 +1,15 @@
 ---
 - name: Create backup directories
   ansible.builtin.file:
-    path: "{{ item }}"
+    path: "{{ item.path }}"
     state: directory
     owner: "{{ ansible_user }}"
     group: "{{ ansible_user }}"
-    mode: "0755"
+    mode: "{{ item.mode }}"
   loop:
-    - "{{ db_backup_dir }}"
-    - "{{ db_backup_dir }}/dumps"
-    - "{{ db_backup_log_dir }}"
+    - { path: "{{ db_backup_dir }}", mode: "0755" }
+    - { path: "{{ db_backup_dir }}/dumps", mode: "0700" }
+    - { path: "{{ db_backup_log_dir }}", mode: "0755" }
 
 - name: Deploy backup script
   ansible.builtin.template:
@@ -17,7 +17,7 @@
     dest: "{{ db_backup_dir }}/db-backup.sh"
     owner: "{{ ansible_user }}"
     group: "{{ ansible_user }}"
-    mode: "0755"
+    mode: "0700"
 
 - name: Deploy systemd service
   ansible.builtin.template:

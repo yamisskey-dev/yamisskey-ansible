@@ -2,6 +2,7 @@
 # DNS Records Update via Cloudflare API
 
 - name: Get current DNS records
+  no_log: true
   uri:
     url: "https://api.cloudflare.com/client/v4/zones/{{ cloudflare_zone_id }}/dns_records"
     method: GET
@@ -25,6 +26,7 @@
       {% endfor %}
 
 - name: Update DNS records to new tunnel
+  no_log: true
   uri:
     url: "https://api.cloudflare.com/client/v4/zones/{{ cloudflare_zone_id }}/dns_records/{{ item.id }}"
     method: PUT

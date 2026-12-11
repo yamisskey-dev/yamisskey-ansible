@@ -82,7 +82,7 @@
   template:
     src: docker-compose.yml.j2
     dest: '{{ monitor_compose_dir }}/docker-compose.yml'
-    mode: '0644'
+    mode: '0600'
   register: compose_config
 
 - name: Create .env file for Docker Compose

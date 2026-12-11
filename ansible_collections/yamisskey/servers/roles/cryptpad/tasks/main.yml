@@ -35,7 +35,7 @@
   template:
     src: cryptpad_config.j2
     dest: "{{ cryptpad_dir }}/config/config.js"
-    mode: '0644'
+    mode: '0600'
     owner: "4001"
     group: "4001"
   notify: restart cryptpad

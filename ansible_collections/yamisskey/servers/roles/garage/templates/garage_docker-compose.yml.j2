@@ -18,10 +18,10 @@ services:
       retries: 5
       start_period: 30s
     ports:
-      - "{{ garage_s3_api_port }}:{{ garage_s3_api_port }}"
-      - "{{ garage_web_port }}:{{ garage_web_port }}"
-      - "{{ garage_admin_port }}:{{ garage_admin_port }}"
-      - "{{ garage_rpc_port }}:{{ garage_rpc_port }}"
+      - "127.0.0.1:{{ garage_s3_api_port }}:{{ garage_s3_api_port }}"
+      - "127.0.0.1:{{ garage_web_port }}:{{ garage_web_port }}"
+      - "127.0.0.1:{{ garage_admin_port }}:{{ garage_admin_port }}"
+      - "127.0.0.1:{{ garage_rpc_port }}:{{ garage_rpc_port }}"
     volumes:
       - {{ garage_dir }}/garage.toml:/etc/garage.toml:ro
       - {{ garage_meta_dir }}:/var/lib/garage/meta

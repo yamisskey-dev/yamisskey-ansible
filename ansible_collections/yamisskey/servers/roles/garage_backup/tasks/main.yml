@@ -3,8 +3,8 @@
   file:
     path: "{{ item }}"
     state: directory
-    owner: "{{ ansible_user }}"
-    group: "{{ ansible_user }}"
+    owner: root
+    group: root
     mode: "0755"
   loop:
     - "{{ garage_backup_dir }}"
@@ -14,9 +14,9 @@
   template:
     src: garage-backup.sh.j2
     dest: "{{ garage_backup_dir }}/garage-backup.sh"
-    owner: "{{ ansible_user }}"
-    group: "{{ ansible_user }}"
-    mode: "0755"
+    owner: root
+    group: root
+    mode: "0700"
 
 - name: Deploy systemd service
   template:

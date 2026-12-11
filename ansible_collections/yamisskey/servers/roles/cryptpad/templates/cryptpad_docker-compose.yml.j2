@@ -20,8 +20,8 @@ services:
       - ./onlyoffice-conf:/cryptpad/onlyoffice-conf
       - ./config:/cryptpad/config:ro
     ports:
-      - "3333:3000"
-      - "3003:3003"
+      - "127.0.0.1:3333:3000"
+      - "127.0.0.1:3003:3003"
     ulimits:
       nofile:
         soft: 1000000
