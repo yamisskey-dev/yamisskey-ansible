@@ -1,8 +1,24 @@
 ---
+# tailscale や openssh が更新されると実行中の SSH が切れるため、ホスト側で切り離して
+# 走らせ、再接続しながら完了を待つ（check mode は async 非対応なので同期実行）
 - name: Update and upgrade apt packages
   ansible.builtin.apt:
     update_cache: true
     upgrade: 'dist'
+  async: "{{ 0 if ansible_check_mode else 3600 }}"
+  poll: 0
+  register: common_apt_upgrade
+  tags:
+    - update
+
+- name: Wait for apt upgrade to finish
+  ansible.builtin.async_status:
+    jid: "{{ common_apt_upgrade.ansible_job_id }}"
+  register: common_apt_upgrade_result
+  until: common_apt_upgrade_result.finished
+  retries: 240
+  delay: 15
+  when: common_apt_upgrade.ansible_job_id is defined
   tags:
     - update
 
