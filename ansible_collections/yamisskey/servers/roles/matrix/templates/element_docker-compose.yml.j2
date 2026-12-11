@@ -1,6 +1,8 @@
 services:
   element:
     image: vectorim/element-web:{{ element_tag }}
+    security_opt:
+      - no-new-privileges:true
     container_name: element
     restart: always
     volumes:

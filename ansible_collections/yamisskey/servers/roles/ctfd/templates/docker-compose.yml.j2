@@ -3,6 +3,8 @@ version: '3'
 services:
   ctfd:
     image: {{ ctfd_docker_image }}
+    security_opt:
+      - no-new-privileges:true
     container_name: ctfd
     restart: unless-stopped
     ports:
@@ -31,6 +33,8 @@ services:
 
   db:
     image: mariadb:10.11
+    security_opt:
+      - no-new-privileges:true
     container_name: ctfd_db
     restart: unless-stopped
     environment:
@@ -52,6 +56,8 @@ services:
 
   cache:
     image: redis:4
+    security_opt:
+      - no-new-privileges:true
     container_name: ctfd_cache
     restart: unless-stopped
     networks:

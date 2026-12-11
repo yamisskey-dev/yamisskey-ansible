@@ -13,6 +13,8 @@ volumes:
 services:
   prometheus:
     image: prom/prometheus:{{ monitor_prometheus_version | default('latest') }}
+    security_opt:
+      - no-new-privileges:true
     container_name: prometheus
     ports:
       - "127.0.0.1:{{ monitor_services.prometheus }}:9090"
@@ -38,6 +40,8 @@ services:
 
   grafana:
     image: grafana/grafana:{{ monitor_grafana_version | default('latest') }}
+    security_opt:
+      - no-new-privileges:true
     container_name: grafana
     ports:
       - "127.0.0.1:{{ monitor_services.grafana }}:3000"
@@ -61,6 +65,8 @@ services:
 
   alertmanager:
     image: prom/alertmanager:{{ monitor_alertmanager_version | default('latest') }}
+    security_opt:
+      - no-new-privileges:true
     container_name: alertmanager
     ports:
       - "127.0.0.1:{{ monitor_services.alertmanager | default('9093') }}:9093"
@@ -81,6 +87,8 @@ services:
 {% if domain != 'test.local' and domain != 'localhost.localdomain' %}
   blackbox:
     image: prom/blackbox-exporter:{{ monitor_blackbox_version | default('latest') }}
+    security_opt:
+      - no-new-privileges:true
     container_name: blackbox
     ports:
       - "127.0.0.1:{{ monitor_services.blackbox | default('9115') }}:9115"

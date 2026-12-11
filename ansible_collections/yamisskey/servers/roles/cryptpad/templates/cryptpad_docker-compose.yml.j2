@@ -2,6 +2,8 @@
 services:
   cryptpad:
     image: "cryptpad/cryptpad:version-2026.5.1"
+    security_opt:
+      - no-new-privileges:true
     hostname: cryptpad
     container_name: cryptpad
     restart: unless-stopped

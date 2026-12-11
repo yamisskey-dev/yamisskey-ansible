@@ -1,6 +1,8 @@
 services:
   app:
     image: "ghcr.io/yamisskey-dev/neo-quesdon:{{ neo_quesdon_version }}"
+    security_opt:
+      - no-new-privileges:true
     depends_on:
       - db
       - redis
@@ -15,6 +17,8 @@ services:
 
   redis:
     image: redis:7-alpine
+    security_opt:
+      - no-new-privileges:true
     restart: always
     networks:
       - internal
@@ -23,6 +27,8 @@ services:
 
   db:
     image: postgres:15-alpine
+    security_opt:
+      - no-new-privileges:true
     restart: always
     networks:
       - internal
@@ -33,6 +39,8 @@ services:
 
   bullboard:
     image: venatum/bull-board:latest
+    security_opt:
+      - no-new-privileges:true
     ports:
       - "127.0.0.1:8090:3000"
     environment:

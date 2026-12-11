@@ -11,6 +11,8 @@ services:
 
   livekit:
     image: {{ livekit_image }}:{{ livekit_tag }}
+    security_opt:
+      - no-new-privileges:true
     container_name: livekit
     restart: always
     network_mode: host
@@ -20,6 +22,8 @@ services:
 
   lk-jwt-service:
     image: {{ lk_jwt_image }}:{{ lk_jwt_tag }}
+    security_opt:
+      - no-new-privileges:true
     container_name: lk-jwt-service
     restart: always
     ports:

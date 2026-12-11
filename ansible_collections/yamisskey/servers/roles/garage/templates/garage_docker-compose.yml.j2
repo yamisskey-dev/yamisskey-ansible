@@ -1,6 +1,8 @@
 services:
   garage:
     image: {{ garage_image }}:{{ garage_image_tag }}
+    security_opt:
+      - no-new-privileges:true
     container_name: garage
     restart: always
     deploy:

@@ -1,6 +1,8 @@
 services:
   modsecurity-nginx:
     image: {{ modsecurity_nginx_image }}:{{ modsecurity_nginx_tag }}
+    security_opt:
+      - no-new-privileges:true
     container_name: {{ modsecurity_nginx_name }}
     restart: {{ modsecurity_nginx_restart_policy }}
     network_mode: host  # Required to access localhost services
@@ -47,7 +49,7 @@ services:
       - "{{ volume }}"
 {% endfor %}
       # Individual service nginx configurations
-      - "/etc/modsecurity-nginx/conf.d:/etc/nginx/conf.d"
+      - "/etc/modsecurity-nginx/conf.d:/etc/nginx/conf.d:ro"
       # ModSecurity exclusion rules (using official CRS path)
       - "/etc/modsecurity-nginx/rules/REQUEST-900-EXCLUSION-RULES-BEFORE-CRS.conf:/etc/modsecurity.d/owasp-crs/rules/REQUEST-900-EXCLUSION-RULES-BEFORE-CRS.conf:ro"
       - "/etc/modsecurity-nginx/rules/RESPONSE-999-EXCLUSION-RULES-AFTER-CRS.conf:/etc/modsecurity.d/owasp-crs/rules/RESPONSE-999-EXCLUSION-RULES-AFTER-CRS.conf:ro"

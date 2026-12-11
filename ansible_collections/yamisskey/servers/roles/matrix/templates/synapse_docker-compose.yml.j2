@@ -1,6 +1,8 @@
 services:
   synapse:
     image: matrixdotorg/synapse:{{ synapse_tag }}
+    security_opt:
+      - no-new-privileges:true
     container_name: synapse
     restart: unless-stopped
     volumes:
@@ -16,6 +18,8 @@ services:
 
   db:
     image: postgres:16
+    security_opt:
+      - no-new-privileges:true
     container_name: synapse-db
     restart: unless-stopped
     environment:
