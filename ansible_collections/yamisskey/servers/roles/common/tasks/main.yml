@@ -8,6 +8,8 @@
   async: "{{ 0 if ansible_check_mode else 3600 }}"
   poll: 0
   register: common_apt_upgrade
+  # 非同期の起動自体は常に changed になる。実際の変更有無は待機タスクが報告する
+  changed_when: common_apt_upgrade.ansible_job_id is not defined and common_apt_upgrade.changed
   tags:
     - update
 
